@@ -1,11 +1,23 @@
 import express from 'express';
 import cors from 'cors';
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
 
 const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
+
+dotenv.config();
+
+console.log('asdasd',process.env.MONGO_URI!);
+
+
+mongoose.connect(process.env.MONGO_URI!)
+  .then(() => console.log('✅ MongoDB connected'))
+  .catch(err => console.error('❌ MongoDB error', err));
+
 
 interface Transaction {
   id: number;
