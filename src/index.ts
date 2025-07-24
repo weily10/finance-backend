@@ -2,6 +2,9 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
+import TransactionModel from './models/Transaction';
+
+dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -9,42 +12,39 @@ const port = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-dotenv.config();
-
-console.log('asdasd',process.env.MONGO_URI!);
-
-
-mongoose.connect(process.env.MONGO_URI!)
+ mongoose.connect(process.env.MONGO_URI!)
   .then(() => console.log('✅ MongoDB connected'))
   .catch(err => console.error('❌ MongoDB error', err));
 
-
-interface Transaction {
-  id: number;
-  type: 'income' | 'dividend';
-  amount: number;
-  stockprice: number,
-  company: string;
-}
-
-let transactions: Transaction[] = [];
-
-app.get('/api/transactions', (req, res) => {
-  res.json(transactions);
+ app.get('/api/transactions', async (req, res) => {
+  try {
+    const transactions = await TransactionModel.find();
+    res.json(transactions);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch transactions' });
+  }
 });
 
-app.post('/api/transactions', (req, res) => {
-  const newTransaction: Transaction = { id: Date.now(), ...req.body };
-  transactions.push(newTransaction);
-  res.status(201).json(newTransaction);
+ app.post('/api/transactions', async (req, res) => {
+  try {
+    const newTransaction = new TransactionModel(req.body);
+    await newTransaction.save();
+    res.status(201).json(newTransaction);
+  } catch (err) {
+    res.status(400).json({ error: 'Invalid transaction data' });
+  }
 });
 
-app.delete('/api/transactions/:id', (req, res) => {
-  const id = parseInt(req.params.id);
-  transactions = transactions.filter(t => t.id !== id);
-  res.status(204).send();
+ app.delete('/api/transactions/:id', async (req, res) => {
+  try {
+    const deleted = await TransactionModel.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ error: 'Transaction not found' });
+    res.status(204).send();
+  } catch (err) {
+    res.status(400).json({ error: 'Failed to delete transaction' });
+  }
 });
 
-app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`);
+ app.listen(port, () => {
+  console.log(`server running at http://localhost:${port}`);
 });
