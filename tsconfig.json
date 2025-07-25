@@ -9,8 +9,7 @@
     "moduleResolution": "node",
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true,
-    "types": ["node", "express"]
-  },
+    "resolveJsonModule": true
+   },
   "include": ["src"]
 }
