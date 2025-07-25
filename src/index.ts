@@ -16,6 +16,11 @@ app.use(express.json());
   .then(() => console.log('✅ MongoDB connected'))
   .catch(err => console.error('❌ MongoDB error', err));
 
+
+  app.get("/", (req, res) => {
+    res.send("API is running");
+  });
+
  app.get('/api/transactions', async (req, res) => {
   try {
     const transactions = await TransactionModel.find();
