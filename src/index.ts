@@ -12,16 +12,16 @@ const port = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
- mongoose.connect(process.env.MONGO_URI!)
+mongoose.connect(process.env.MONGO_URI!)
   .then(() => console.log('✅ MongoDB connected'))
   .catch(err => console.error('❌ MongoDB error', err));
 
 
-  app.get("/", (req, res) => {
-    res.send("API is running");
-  });
+app.get("/", (req, res) => {
+  res.send("API is running");
+});
 
- app.get('/api/transactions', async (req, res) => {
+app.get('/api/transactions', async (req, res) => {
   try {
     const transactions = await TransactionModel.find();
     res.json(transactions);
@@ -30,7 +30,7 @@ app.use(express.json());
   }
 });
 
- app.post('/api/transactions', async (req, res) => {
+app.post('/api/transactions', async (req, res) => {
   try {
     const newTransaction = new TransactionModel(req.body);
     await newTransaction.save();
@@ -40,7 +40,7 @@ app.use(express.json());
   }
 });
 
- app.delete('/api/transactions/:id', async (req, res) => {
+app.delete('/api/transactions/:id', async (req, res) => {
   try {
     const deleted = await TransactionModel.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ error: 'Transaction not found' });
@@ -50,6 +50,6 @@ app.use(express.json());
   }
 });
 
- app.listen(port, () => {
+app.listen(port, () => {
   console.log(`server running at http://localhost:${port}`);
 });
