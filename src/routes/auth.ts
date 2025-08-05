@@ -9,7 +9,7 @@ dotenv.config();
 const router = express.Router();
 
 // Register
-router.post('/register', async (req, res) => {
+router.post('/api/register', async (req, res) => {
     const { email, password } = req.body;
     const existing = await User.findOne({ email });
 
@@ -23,7 +23,7 @@ router.post('/register', async (req, res) => {
 });
 
 // Login
-router.post('/login', async (req, res) => {
+router.post('/api/login', async (req, res) => {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
 
