@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User';
 import dotenv from 'dotenv';
+import { AuthRequest, authenticate } from '../middleware/authMiddleware';
 
 dotenv.config();
 
@@ -35,5 +36,22 @@ router.post('/api/login', async (req, res) => {
     const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET!, { expiresIn: '1d' });
     res.json({ token });
 });
+
+router.get('/api/me', authenticate, async (req, res) => {
+    const { userId } = req as AuthRequest;
+
+    try {
+        const user = await User.findById(userId).select('email');
+
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        res.json({ email: user.email });
+    } catch (err) {
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
 
 export default router;
