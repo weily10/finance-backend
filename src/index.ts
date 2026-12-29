@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 import authRoutes from "./routes/auth";
 import HoldingsRoutes from "./routes/holdings";
+import resetPass from "./routes/reset-passwords";
 
 dotenv.config();
 
@@ -14,6 +15,7 @@ app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use(HoldingsRoutes);
+app.use("/api", resetPass);
 
 console.log("connecting to MongoDB");
 mongoose

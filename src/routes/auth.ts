@@ -57,38 +57,4 @@ router.get("/me", authenticate, async (req, res) => {
   }
 });
 
-router.post("/change-password", async (req, res) => {
-  const { email, newpass, confirmPass } = req.body;
-  const user = await User.findOne({ email });
-
-  if (![email, newpass, confirmPass].every((v) => typeof v === "string" && v)) {
-    return res.status(400).json({ error: "All fields are required" });
-  }
-
-  if (newpass.length < 8) {
-    return res
-      .status(400)
-      .json({ error: "New password must be at least 8 characters" });
-  }
-  if (newpass !== confirmPass) {
-    return res
-      .status(400)
-      .json({ error: "New password and confirm password do not match" });
-  }
-
-  try {
-    const user = await User.findOne({ email });
-    const isValid = user;
-    if (!isValid) {
-      return res.status(400).json({ error: "Invalid email" });
-    }
-    user.password = await bcrypt.hash(newpass, 10);
-    await user.save();
-    return res.json({ message: "Password changed successfully" });
-  } catch (error) {
-    console.error("Change password failed:", error);
-    return res.status(500).json({ error: "Server error" });
-  }
-});
-
 export default router;
