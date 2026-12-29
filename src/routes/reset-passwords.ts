@@ -47,8 +47,6 @@ router.post("/reset-password", async (req, res) => {
     typeof newpass !== "string" ||
     newpass.length < 8
   ) {
-    console.log("aaa", typeof token, typeof newpass);
-
     return res
       .status(400)
       .json({ error: "Invalid request (password needs 8+ characters)" });
