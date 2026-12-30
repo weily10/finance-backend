@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import { User } from "../models/User";
 import dotenv from "dotenv";
 import { AuthRequest, authenticate } from "../middleware/authMiddleware";
+import { isValidEmail } from "../utils/email";
 
 dotenv.config();
 
@@ -13,9 +14,13 @@ const router = express.Router();
 router.post("/register", async (req, res) => {
   const { email, password } = req.body;
   const existing = await User.findOne({ email });
-
+  if (!isValidEmail(email)) {
+    return res.status(400).json({ error: "Please enter a valid email" });
+  }
   if (existing) return res.status(400).json({ error: "User already exists" });
-
+  if (typeof password !== "string" || password.length < 8) {
+    return res.status(400).json({ error: "Password needs 8+ characters" });
+  }
   const hashed = await bcrypt.hash(password, 10);
   const user = new User({ email, password: hashed });
   await user.save();
